@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   
-  W3C XML Schema for SPARQL Query Results XML Format
+  W3C XML Schema 1.0 for SPARQL Query Results XML Format
   
   This XML schema is normative.
   $Id: result.xsd,v 1.1 2007/10/17 14:48:47 eric Exp $
