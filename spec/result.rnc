@@ -7,6 +7,7 @@
 #
 #
 
+namespace its = "http://www.w3.org/2005/11/its"
 namespace local = ""
 namespace res = "http://www.w3.org/2005/sparql-results#"
 namespace xsi = "http://www.w3.org/2001/XMLSchema-instance"
@@ -27,7 +28,7 @@ xsiSchemaLoc = attribute xsi:schemaLocation { string }
 
 
 sparql = element res:sparql { 
-    xsiSchemaLoc?, head,
+    xsiSchemaLoc?, attribute version { text }?, itsVersion?, head,
     (results | boolean)
 }
 
@@ -69,7 +70,15 @@ result = element res:result {
 # SELECT binding in a solution
 binding = element res:binding {
     nameAttr,
-    ( uri | bnode | literal )
+    term
+}
+
+term = uri | bnode | literal | triple
+
+triple = element res:triple {
+    element res:subject { uri | bnode },
+    element res:predicate { uri },
+    element res:object { term }
 }
 
 uri = element res:uri { 
@@ -80,8 +89,13 @@ bnode = element res:bnode {
     text
 }
 
-literal = element res:literal { 
-    datatypeAttr?, xmlLang?,
+# A base direction is only defined for a language-tagged literal.
+itsVersion = attribute its:version { text }
+itsDir = attribute its:dir { "ltr" | "rtl" }
+
+literal = element res:literal {
+    itsVersion?,
+    (datatypeAttr | (xmlLang, itsDir?) | empty),
     text
 }
 

@@ -9,7 +9,7 @@
   
   
 -->
-<grammar xmlns:res="http://www.w3.org/2005/sparql-results#" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://relaxng.org/ns/structure/1.0" datatypeLibrary="http://www.w3.org/2001/XMLSchema-datatypes">
+<grammar xmlns:res="http://www.w3.org/2005/sparql-results#" xmlns:its="http://www.w3.org/2005/11/its" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://relaxng.org/ns/structure/1.0" datatypeLibrary="http://www.w3.org/2001/XMLSchema-datatypes">
   <start>
     <ref name="sparql"/>
   </start>
@@ -32,6 +32,12 @@
     <element name="res:sparql">
       <optional>
         <ref name="xsiSchemaLoc"/>
+      </optional>
+      <optional>
+        <attribute name="version"/>
+      </optional>
+      <optional>
+        <ref name="itsVersion"/>
       </optional>
       <ref name="head"/>
       <choice>
@@ -98,11 +104,31 @@
   <define name="binding">
     <element name="res:binding">
       <ref name="nameAttr"/>
-      <choice>
+      <ref name="term"/>
+    </element>
+  </define>
+  <define name="term">
+    <choice>
+      <ref name="uri"/>
+      <ref name="bnode"/>
+      <ref name="literal"/>
+      <ref name="triple"/>
+    </choice>
+  </define>
+  <define name="triple">
+    <element name="res:triple">
+      <element name="res:subject">
+        <choice>
+          <ref name="uri"/>
+          <ref name="bnode"/>
+        </choice>
+      </element>
+      <element name="res:predicate">
         <ref name="uri"/>
-        <ref name="bnode"/>
-        <ref name="literal"/>
-      </choice>
+      </element>
+      <element name="res:object">
+        <ref name="term"/>
+      </element>
     </element>
   </define>
   <define name="uri">
@@ -115,14 +141,33 @@
       <text/>
     </element>
   </define>
+  <!-- A base direction is only defined for a language-tagged literal. -->
+  <define name="itsVersion">
+    <attribute name="its:version"/>
+  </define>
+  <define name="itsDir">
+    <attribute name="its:dir">
+      <choice>
+        <value>ltr</value>
+        <value>rtl</value>
+      </choice>
+    </attribute>
+  </define>
   <define name="literal">
     <element name="res:literal">
       <optional>
+        <ref name="itsVersion"/>
+      </optional>
+      <choice>
         <ref name="datatypeAttr"/>
-      </optional>
-      <optional>
-        <ref name="xmlLang"/>
-      </optional>
+        <group>
+          <ref name="xmlLang"/>
+          <optional>
+            <ref name="itsDir"/>
+          </optional>
+        </group>
+        <empty/>
+      </choice>
       <text/>
     </element>
   </define>
@@ -139,4 +184,4 @@
   <define name="URI-reference">
     <data type="anyURI"/>
   </define>
-<div xmlns="" id="divScriptsUsed" style="display: none"/><script xmlns="" id="globalVarsDetection" src="moz-extension://2adc9fc0-c0af-4a52-bfc7-3f0d5521bbcc/js/wrs_env.js"/></grammar>
+</grammar>
