@@ -176,9 +176,15 @@
       <data type="positiveInteger"/>
     </attribute>
   </define>
+  <!-- Language-tagged literals use xml:lang and, where applicable, its:dir. -->
   <define name="datatypeAttr">
     <attribute name="datatype">
-      <ref name="URI-reference"/>
+      <data type="anyURI">
+        <except>
+          <value type="anyURI">http://www.w3.org/1999/02/22-rdf-syntax-ns#langString</value>
+          <value type="anyURI">http://www.w3.org/1999/02/22-rdf-syntax-ns#dirLangString</value>
+        </except>
+      </data>
     </attribute>
   </define>
   <define name="URI-reference">

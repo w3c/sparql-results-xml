@@ -123,6 +123,11 @@
       <xs:assert test="empty(@its:* except (@its:version | @its:dir))"/>
       <xs:assert test="not(@its:dir) or (@xml:lang and normalize-space(@its:dir) = ('ltr', 'rtl'))"/>
       <xs:assert test="not(@datatype and @xml:lang)"/>
+      <!-- Language-tagged literals use xml:lang and, where applicable, its:dir. -->
+      <xs:assert test="not(normalize-space(@datatype) = (
+        'http://www.w3.org/1999/02/22-rdf-syntax-ns#langString',
+        'http://www.w3.org/1999/02/22-rdf-syntax-ns#dirLangString'
+      ))"/>
     </xs:complexType>
   </xs:element>
   <xs:attributeGroup name="indexAttr">

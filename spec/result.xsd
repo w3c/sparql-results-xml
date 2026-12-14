@@ -121,6 +121,7 @@
   <xs:element name="bnode" type="xs:string"/>
   <xs:element name="literal">
     <xs:complexType mixed="true">
+      <!-- RELAX NG and XSD 1.1 also exclude rdf:langString and rdf:dirLangString here. -->
       <xs:attribute name="datatype" type="res:URI-reference"/>
       <xs:attribute ref="xml:lang"/>
       <xs:anyAttribute namespace="http://www.w3.org/2005/11/its" processContents="skip"/>

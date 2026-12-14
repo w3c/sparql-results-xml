@@ -103,8 +103,12 @@ indexAttr = attribute local:index {
     xsd:positiveInteger
 }
 
+# Language-tagged literals use xml:lang and, where applicable, its:dir.
 datatypeAttr = attribute local:datatype {
-    URI-reference
+    xsd:anyURI - (
+        xsd:anyURI "http://www.w3.org/1999/02/22-rdf-syntax-ns#langString" |
+        xsd:anyURI "http://www.w3.org/1999/02/22-rdf-syntax-ns#dirLangString"
+    )
 }
 
 URI-reference = xsd:anyURI
