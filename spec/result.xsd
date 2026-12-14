@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   
-  RELAX NG Schema for SPARQL Query Results XML Format
+  W3C XML Schema 1.0 for SPARQL Query Results XML Format
   
   This XML schema is normative.
   $Id: result.xsd,v 1.1 2007/10/17 14:48:47 eric Exp $
@@ -30,6 +30,10 @@
           <xs:element ref="res:boolean"/>
         </xs:choice>
       </xs:sequence>
+      <xs:attribute name="version" type="xs:string"/>
+      <!-- XSD 1.0 needs a wildcard for foreign attributes without a schema import.
+           The RELAX NG schemas constrain the ITS attributes and their combinations. -->
+      <xs:anyAttribute namespace="http://www.w3.org/2005/11/its" processContents="skip"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="head">
@@ -77,20 +81,50 @@
   <!-- SELECT binding in a solution -->
   <xs:element name="binding">
     <xs:complexType>
-      <xs:choice>
-        <xs:element ref="res:uri"/>
-        <xs:element ref="res:bnode"/>
-        <xs:element ref="res:literal"/>
-      </xs:choice>
+      <xs:group ref="res:term"/>
       <xs:attributeGroup ref="res:nameAttr"/>
     </xs:complexType>
   </xs:element>
+  <xs:group name="term">
+    <xs:choice>
+      <xs:element ref="res:uri"/>
+      <xs:element ref="res:bnode"/>
+      <xs:element ref="res:literal"/>
+      <xs:element name="triple" type="res:tripleTerm"/>
+    </xs:choice>
+  </xs:group>
+  <xs:complexType name="tripleTerm">
+    <xs:sequence>
+      <xs:element name="subject">
+        <xs:complexType>
+          <xs:choice>
+            <xs:element ref="res:uri"/>
+            <xs:element ref="res:bnode"/>
+          </xs:choice>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="predicate">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element ref="res:uri"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="object">
+        <xs:complexType>
+          <xs:group ref="res:term"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
   <xs:element name="uri" type="xs:string"/>
   <xs:element name="bnode" type="xs:string"/>
   <xs:element name="literal">
     <xs:complexType mixed="true">
+      <!-- RELAX NG and XSD 1.1 also exclude rdf:langString and rdf:dirLangString here. -->
       <xs:attribute name="datatype" type="res:URI-reference"/>
       <xs:attribute ref="xml:lang"/>
+      <xs:anyAttribute namespace="http://www.w3.org/2005/11/its" processContents="skip"/>
     </xs:complexType>
   </xs:element>
   <xs:attributeGroup name="indexAttr">
@@ -102,4 +136,4 @@
   <xs:simpleType name="URI-reference">
     <xs:restriction base="xs:anyURI"/>
   </xs:simpleType>
-<div id="divScriptsUsed" style="display: none"/><script id="globalVarsDetection" src="moz-extension://2adc9fc0-c0af-4a52-bfc7-3f0d5521bbcc/js/wrs_env.js"/></xs:schema>
+</xs:schema>
