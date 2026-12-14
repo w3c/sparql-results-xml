@@ -36,13 +36,19 @@
       <optional>
         <attribute name="version"/>
       </optional>
-      <optional>
-        <ref name="itsVersion"/>
-      </optional>
       <ref name="head"/>
       <choice>
         <ref name="results"/>
-        <ref name="boolean"/>
+        <group>
+          <ref name="itsVersion"/>
+          <ref name="resultsWithRootVersion"/>
+        </group>
+        <group>
+          <optional>
+            <ref name="itsVersion"/>
+          </optional>
+          <ref name="boolean"/>
+        </group>
       </choice>
     </element>
   </define>
@@ -83,6 +89,24 @@
       </zeroOrMore>
     </element>
   </define>
+  <!-- A version on sparql applies to all literals, including those in triple terms. -->
+  <define name="resultsWithRootVersion">
+    <element name="res:results">
+      <zeroOrMore>
+        <element name="res:result">
+          <optional>
+            <ref name="indexAttr"/>
+          </optional>
+          <zeroOrMore>
+            <element name="res:binding">
+              <ref name="nameAttr"/>
+              <ref name="termWithRootVersion"/>
+            </element>
+          </zeroOrMore>
+        </element>
+      </zeroOrMore>
+    </element>
+  </define>
   <!-- ASK -->
   <define name="boolean">
     <element name="res:boolean">
@@ -115,19 +139,42 @@
       <ref name="triple"/>
     </choice>
   </define>
+  <define name="termWithRootVersion">
+    <choice>
+      <ref name="uri"/>
+      <ref name="bnode"/>
+      <ref name="literalWithRootVersion"/>
+      <ref name="tripleWithRootVersion"/>
+    </choice>
+  </define>
+  <define name="tripleSubject">
+    <element name="res:subject">
+      <choice>
+        <ref name="uri"/>
+        <ref name="bnode"/>
+      </choice>
+    </element>
+  </define>
+  <define name="triplePredicate">
+    <element name="res:predicate">
+      <ref name="uri"/>
+    </element>
+  </define>
   <define name="triple">
     <element name="res:triple">
-      <element name="res:subject">
-        <choice>
-          <ref name="uri"/>
-          <ref name="bnode"/>
-        </choice>
-      </element>
-      <element name="res:predicate">
-        <ref name="uri"/>
-      </element>
+      <ref name="tripleSubject"/>
+      <ref name="triplePredicate"/>
       <element name="res:object">
         <ref name="term"/>
+      </element>
+    </element>
+  </define>
+  <define name="tripleWithRootVersion">
+    <element name="res:triple">
+      <ref name="tripleSubject"/>
+      <ref name="triplePredicate"/>
+      <element name="res:object">
+        <ref name="termWithRootVersion"/>
       </element>
     </element>
   </define>
@@ -155,21 +202,36 @@
   </define>
   <define name="literal">
     <element name="res:literal">
-      <optional>
-        <ref name="itsVersion"/>
-      </optional>
       <choice>
-        <ref name="datatypeAttr"/>
         <group>
-          <ref name="xmlLang"/>
           <optional>
-            <ref name="itsDir"/>
+            <ref name="itsVersion"/>
+          </optional>
+          <optional>
+            <choice>
+              <ref name="datatypeAttr"/>
+              <ref name="xmlLang"/>
+            </choice>
           </optional>
         </group>
-        <empty/>
+        <group>
+          <ref name="itsVersion"/>
+          <ref name="xmlLang"/>
+          <ref name="itsDir"/>
+        </group>
       </choice>
       <text/>
     </element>
+  </define>
+  <define name="literalWithRootVersion">
+    <choice>
+      <ref name="literal"/>
+      <element name="res:literal">
+        <ref name="xmlLang"/>
+        <ref name="itsDir"/>
+        <text/>
+      </element>
+    </choice>
   </define>
   <define name="indexAttr">
     <attribute name="index">

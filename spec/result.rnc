@@ -27,9 +27,9 @@ xmlLang = attribute xml:lang { text }
 xsiSchemaLoc = attribute xsi:schemaLocation { string }
 
 
-sparql = element res:sparql { 
-    xsiSchemaLoc?, attribute version { text }?, itsVersion?, head,
-    (results | boolean)
+sparql = element res:sparql {
+    xsiSchemaLoc?, attribute version { text }?, head,
+    (results | (itsVersion, resultsWithRootVersion) | (itsVersion?, boolean))
 }
 
 head = element res:head {
@@ -52,8 +52,16 @@ link = element res:link {
     hrefAttr
 }
 
-results = element res:results { 
+results = element res:results {
     result*
+}
+
+# A version on sparql applies to all literals, including those in triple terms.
+resultsWithRootVersion = element res:results {
+    element res:result {
+        indexAttr?,
+        element res:binding { nameAttr, termWithRootVersion }*
+    }*
 }
 
 
@@ -74,11 +82,17 @@ binding = element res:binding {
 }
 
 term = uri | bnode | literal | triple
+termWithRootVersion = uri | bnode | literalWithRootVersion | tripleWithRootVersion
+
+tripleSubject = element res:subject { uri | bnode }
+triplePredicate = element res:predicate { uri }
 
 triple = element res:triple {
-    element res:subject { uri | bnode },
-    element res:predicate { uri },
-    element res:object { term }
+    tripleSubject, triplePredicate, element res:object { term }
+}
+
+tripleWithRootVersion = element res:triple {
+    tripleSubject, triplePredicate, element res:object { termWithRootVersion }
 }
 
 uri = element res:uri { 
@@ -94,10 +108,11 @@ itsVersion = attribute its:version { text }
 itsDir = attribute its:dir { "ltr" | "rtl" }
 
 literal = element res:literal {
-    itsVersion?,
-    (datatypeAttr | (xmlLang, itsDir?) | empty),
+    ((itsVersion?, (datatypeAttr | xmlLang)?) | (itsVersion, xmlLang, itsDir)),
     text
 }
+
+literalWithRootVersion = literal | element res:literal { xmlLang, itsDir, text }
 
 indexAttr = attribute local:index {
     xsd:positiveInteger

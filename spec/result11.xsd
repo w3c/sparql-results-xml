@@ -30,6 +30,7 @@
       <xs:attribute name="version" type="xs:string"/>
       <xs:anyAttribute namespace="http://www.w3.org/2005/11/its" processContents="skip"/>
       <xs:assert test="empty(@its:* except @its:version)"/>
+      <xs:assert test="@its:version or empty(.//res:literal[@its:dir and not(@its:version)])"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="head">
