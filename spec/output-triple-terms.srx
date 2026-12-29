@@ -10,7 +10,7 @@
     <variable name="name"/>
     <variable name="triple"/>
 
-    <link href="example-triple.rq" />
+    <link href="example-triple-terms.rq" />
   </head>
 
   <results>
