@@ -6,7 +6,7 @@
 _:a  foaf:name       "Alice" .
 _:a  foaf:homepage   <http://work.example.org/alice/> .
 _:a  foaf:mbox       "" .
-_:a  ex:blurb       "<p xmlns=\"http://www.w3.org/1999/xhtml\">My name is <em>Alice</em></p>"^^rdf:XMLLiteral .
+_:a  ex:blurb       "<p xmlns=\"http://www.w3.org/1999/xhtml\">My name is <b>alice</b></p>"^^rdf:XMLLiteral .
 _:a  foaf:knows      _:b .
 _:a  ex:triple       <<( <http://example.org/alice> <http://example.org/name> "Alice" )>> .
 
