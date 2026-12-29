@@ -466,6 +466,7 @@
         <li>Use Media Type language instead of MIME Type in <a href="#mediatype" class="sectionRef"></a></li>
         <li>Support directional language-tagged strings in <a href="#vb-results" class="sectionRef"></a></li>
         <li>Add version announcement in <a href="#version-announcement" class="sectionRef"></a> and <a href="#docElement" class="sectionRef"></a></li>
+        <li>Refer to [[RFC7303]] instead of [[RFC3023]] in <a href="#mediatype" class="sectionRef"></a></li>
       </ul>
     </section>
 
@@ -483,14 +484,14 @@
       <dt>Required parameters:<br></dt>
       <dd>None</dd>
       <dt>Optional parameters:<br></dt>
-      <dd>"charset": This parameter has identical semantics to the charset parameter of the "application/xml" media type as specified in [[RFC3023]], section 3.2.</dd>
+      <dd>"charset": This parameter has identical semantics to the charset parameter of the "application/xml" media type as specified in [[RFC7303]], section 9.1.</dd>
       <dt>Encoding considerations:<br></dt>
-      <dd>Identical to those of "application/xml" as specified in [[RFC3023]], section 3.2.</dd>
+      <dd>Identical to those of "application/xml" as specified in [[RFC7303]], section 9.1.</dd>
       <dt>Security considerations:<br></dt>
       <dd>
         <p>SPARQL query results uses URIs. See Section 7 of [[RFC3986]].</p>
         <p>SPARQL query results uses IRIs. See Section 8 of [[RFC3987]].</p>
-        <p>As this media type uses the "+xml" convention, it shares the same security considerations as described in [[RFC3023]], section 10.</p>
+        <p>As this media type uses the "+xml" convention, it shares the same security considerations as described in [[RFC7303]], section 10.</p>
       </dd>
       <dt>Interoperability considerations:<br></dt>
       <dd>There are no known interoperability issues.</dd>
@@ -500,13 +501,13 @@
       <dd>No known applications currently use this media type.</dd>
       <dt>Additional information:<br></dt>
       <dt>Magic number(s):<br></dt>
-      <dd>As specified for "application/xml" in [[RFC3023]], section 3.2.</dd>
+      <dd>As specified for "application/xml" in [[RFC7303]], section 9.1.</dd>
       <dt>File extension(s):<br></dt>
       <dd>".srx"</dd>
       <dt>Fragment identifiers:<br></dt>
-      <dd>Identical to that of "application/xml" as described in [[RFC3023]], section 5.</dd>
+      <dd>Identical to that of "application/xml" as described in [[RFC7303]], section 5.</dd>
       <dt>Base URI:<br></dt>
-      <dd>As specified in [[RFC3023]], section 6.</dd>
+      <dd>As specified in [[RFC7303]], section 6.</dd>
       <dt>Person &amp; email address to contact for further information:<br></dt>
       <dd>RDF and SPARQL Working Group &lt;public-rdf-star-wg@w3.org&gt;</dd>
       <dt>Intended usage:<br></dt>
