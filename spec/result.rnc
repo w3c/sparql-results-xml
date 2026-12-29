@@ -7,6 +7,7 @@
 #
 #
 
+namespace its = "http://www.w3.org/2005/11/its"
 namespace local = ""
 namespace res = "http://www.w3.org/2005/sparql-results#"
 namespace xsi = "http://www.w3.org/2001/XMLSchema-instance"
@@ -26,9 +27,9 @@ xmlLang = attribute xml:lang { text }
 xsiSchemaLoc = attribute xsi:schemaLocation { string }
 
 
-sparql = element res:sparql { 
-    xsiSchemaLoc?, head,
-    (results | boolean)
+sparql = element res:sparql {
+    xsiSchemaLoc?, attribute version { text }?, head,
+    (results | (itsVersion, resultsWithRootVersion) | (itsVersion?, boolean))
 }
 
 head = element res:head {
@@ -51,8 +52,16 @@ link = element res:link {
     hrefAttr
 }
 
-results = element res:results { 
+results = element res:results {
     result*
+}
+
+# A version on sparql applies to all literals, including those in triple terms.
+resultsWithRootVersion = element res:results {
+    element res:result {
+        indexAttr?,
+        element res:binding { nameAttr, termWithRootVersion }*
+    }*
 }
 
 
@@ -69,7 +78,21 @@ result = element res:result {
 # SELECT binding in a solution
 binding = element res:binding {
     nameAttr,
-    ( uri | bnode | literal )
+    term
+}
+
+term = uri | bnode | literal | triple
+termWithRootVersion = uri | bnode | literalWithRootVersion | tripleWithRootVersion
+
+tripleSubject = element res:subject { uri | bnode }
+triplePredicate = element res:predicate { uri }
+
+triple = element res:triple {
+    tripleSubject, triplePredicate, element res:object { term }
+}
+
+tripleWithRootVersion = element res:triple {
+    tripleSubject, triplePredicate, element res:object { termWithRootVersion }
 }
 
 uri = element res:uri { 
@@ -80,17 +103,27 @@ bnode = element res:bnode {
     text
 }
 
-literal = element res:literal { 
-    datatypeAttr?, xmlLang?,
+# A base direction is only defined for a language-tagged literal.
+itsVersion = attribute its:version { text }
+itsDir = attribute its:dir { "ltr" | "rtl" }
+
+literal = element res:literal {
+    ((itsVersion?, (datatypeAttr | xmlLang)?) | (itsVersion, xmlLang, itsDir)),
     text
 }
+
+literalWithRootVersion = literal | element res:literal { xmlLang, itsDir, text }
 
 indexAttr = attribute local:index {
     xsd:positiveInteger
 }
 
+# Language-tagged literals use xml:lang and, where applicable, its:dir.
 datatypeAttr = attribute local:datatype {
-    URI-reference
+    xsd:anyURI - (
+        xsd:anyURI "http://www.w3.org/1999/02/22-rdf-syntax-ns#langString" |
+        xsd:anyURI "http://www.w3.org/1999/02/22-rdf-syntax-ns#dirLangString"
+    )
 }
 
 URI-reference = xsd:anyURI

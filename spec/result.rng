@@ -9,7 +9,7 @@
   
   
 -->
-<grammar xmlns:res="http://www.w3.org/2005/sparql-results#" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://relaxng.org/ns/structure/1.0" datatypeLibrary="http://www.w3.org/2001/XMLSchema-datatypes">
+<grammar xmlns:res="http://www.w3.org/2005/sparql-results#" xmlns:its="http://www.w3.org/2005/11/its" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://relaxng.org/ns/structure/1.0" datatypeLibrary="http://www.w3.org/2001/XMLSchema-datatypes">
   <start>
     <ref name="sparql"/>
   </start>
@@ -33,10 +33,22 @@
       <optional>
         <ref name="xsiSchemaLoc"/>
       </optional>
+      <optional>
+        <attribute name="version"/>
+      </optional>
       <ref name="head"/>
       <choice>
         <ref name="results"/>
-        <ref name="boolean"/>
+        <group>
+          <ref name="itsVersion"/>
+          <ref name="resultsWithRootVersion"/>
+        </group>
+        <group>
+          <optional>
+            <ref name="itsVersion"/>
+          </optional>
+          <ref name="boolean"/>
+        </group>
       </choice>
     </element>
   </define>
@@ -77,6 +89,24 @@
       </zeroOrMore>
     </element>
   </define>
+  <!-- A version on sparql applies to all literals, including those in triple terms. -->
+  <define name="resultsWithRootVersion">
+    <element name="res:results">
+      <zeroOrMore>
+        <element name="res:result">
+          <optional>
+            <ref name="indexAttr"/>
+          </optional>
+          <zeroOrMore>
+            <element name="res:binding">
+              <ref name="nameAttr"/>
+              <ref name="termWithRootVersion"/>
+            </element>
+          </zeroOrMore>
+        </element>
+      </zeroOrMore>
+    </element>
+  </define>
   <!-- ASK -->
   <define name="boolean">
     <element name="res:boolean">
@@ -98,11 +128,54 @@
   <define name="binding">
     <element name="res:binding">
       <ref name="nameAttr"/>
+      <ref name="term"/>
+    </element>
+  </define>
+  <define name="term">
+    <choice>
+      <ref name="uri"/>
+      <ref name="bnode"/>
+      <ref name="literal"/>
+      <ref name="triple"/>
+    </choice>
+  </define>
+  <define name="termWithRootVersion">
+    <choice>
+      <ref name="uri"/>
+      <ref name="bnode"/>
+      <ref name="literalWithRootVersion"/>
+      <ref name="tripleWithRootVersion"/>
+    </choice>
+  </define>
+  <define name="tripleSubject">
+    <element name="res:subject">
       <choice>
         <ref name="uri"/>
         <ref name="bnode"/>
-        <ref name="literal"/>
       </choice>
+    </element>
+  </define>
+  <define name="triplePredicate">
+    <element name="res:predicate">
+      <ref name="uri"/>
+    </element>
+  </define>
+  <define name="triple">
+    <element name="res:triple">
+      <ref name="tripleSubject"/>
+      <ref name="triplePredicate"/>
+      <element name="res:object">
+        <ref name="term"/>
+      </element>
+    </element>
+  </define>
+  <define name="tripleWithRootVersion">
+    <element name="res:triple">
+      <ref name="tripleSubject"/>
+      <ref name="triplePredicate"/>
+      <element name="res:object">
+        <ref name="termWithRootVersion"/>
+      </element>
     </element>
   </define>
   <define name="uri">
@@ -115,28 +188,68 @@
       <text/>
     </element>
   </define>
+  <!-- A base direction is only defined for a language-tagged literal. -->
+  <define name="itsVersion">
+    <attribute name="its:version"/>
+  </define>
+  <define name="itsDir">
+    <attribute name="its:dir">
+      <choice>
+        <value>ltr</value>
+        <value>rtl</value>
+      </choice>
+    </attribute>
+  </define>
   <define name="literal">
     <element name="res:literal">
-      <optional>
-        <ref name="datatypeAttr"/>
-      </optional>
-      <optional>
-        <ref name="xmlLang"/>
-      </optional>
+      <choice>
+        <group>
+          <optional>
+            <ref name="itsVersion"/>
+          </optional>
+          <optional>
+            <choice>
+              <ref name="datatypeAttr"/>
+              <ref name="xmlLang"/>
+            </choice>
+          </optional>
+        </group>
+        <group>
+          <ref name="itsVersion"/>
+          <ref name="xmlLang"/>
+          <ref name="itsDir"/>
+        </group>
+      </choice>
       <text/>
     </element>
+  </define>
+  <define name="literalWithRootVersion">
+    <choice>
+      <ref name="literal"/>
+      <element name="res:literal">
+        <ref name="xmlLang"/>
+        <ref name="itsDir"/>
+        <text/>
+      </element>
+    </choice>
   </define>
   <define name="indexAttr">
     <attribute name="index">
       <data type="positiveInteger"/>
     </attribute>
   </define>
+  <!-- Language-tagged literals use xml:lang and, where applicable, its:dir. -->
   <define name="datatypeAttr">
     <attribute name="datatype">
-      <ref name="URI-reference"/>
+      <data type="anyURI">
+        <except>
+          <value type="anyURI">http://www.w3.org/1999/02/22-rdf-syntax-ns#langString</value>
+          <value type="anyURI">http://www.w3.org/1999/02/22-rdf-syntax-ns#dirLangString</value>
+        </except>
+      </data>
     </attribute>
   </define>
   <define name="URI-reference">
     <data type="anyURI"/>
   </define>
-<div xmlns="" id="divScriptsUsed" style="display: none"/><script xmlns="" id="globalVarsDetection" src="moz-extension://2adc9fc0-c0af-4a52-bfc7-3f0d5521bbcc/js/wrs_env.js"/></grammar>
+</grammar>
